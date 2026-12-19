@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>致源书院迎新晚会抽奖活动</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: linear-gradient(135deg, #1a0b2e 0%, #2d1b4e 40%, #4a1a3a 100%);
+    min-height: 100vh;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+  .stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      radial-gradient(2px 2px at 20% 30%, #ffd700, transparent),
+      radial-gradient(2px 2px at 80% 20%, #ffd700, transparent),
+      radial-gradient(1px 1px at 50% 60%, #fff, transparent),
+      radial-gradient(2px 2px at 10% 80%, #ff6b9d, transparent),
+      radial-gradient(1px 1px at 90% 70%, #ffd700, transparent),
+      radial-gradient(1px 1px at 35% 15%, #fff, transparent),
+      radial-gradient(2px 2px at 70% 85%, #ff6b9d, transparent);
+    animation: twinkle 3s infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: .5; } to { opacity: 1; } }
+
+  .container {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 1100px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+h1 {
+    font-size: clamp(1.6rem, 4vw, 2.8rem);
+    background: linear-gradient(90deg, #ffd700, #ff6b9d, #ffd700);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-align: center;
+    margin: 15px 0 5px;
+    letter-spacing: 3px;
+    text-shadow: 0 0 30px rgba(255,215,0,.3);
+  }
+  .subtitle {
+    color: #c9a0dc; font-size: 1rem; letter-spacing: 2px; margin-bottom: 20px;
+  }
+
+  .round-tabs {
+    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+    margin-bottom: 20px;
+  }
+  .round-tab {
+    padding: 10px 24px; border-radius: 30px;
+    border: 2px solid rgba(255,215,0,.4);
+    background: rgba(255,255,255,.06);
+    color: #ddd; cursor: pointer; font-size: 1rem;
+    transition: all .3s; backdrop-filter: blur(6px);
+  }
+  .round-tab:hover { border-color: #ffd700; color: #ffd700; }
+  .round-tab.active {
+    background: linear-gradient(135deg, #ffd700, #ff9500);
+    color: #1a0b2e; font-weight: bold; border-color: #ffd700;
+    box-shadow: 0 0 20px rgba(255,215,0,.5);
+  }
+.round-tab:disabled {
+    opacity: .35; cursor: not-allowed;
+  }
+
+  .panel {
+    width: 100%;
+    background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,215,0,.25);
+    border-radius: 20px;
+    padding: 25px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 40px rgba(0,0,0,.4);
+    display: none;
+  }
+  .panel.active { display: block; animation: fadeIn .4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .panel-header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px; margin-bottom: 18px;
+  }
+  .panel-title {
+    font-size: 1.3rem; color: #ffd700; letter-spacing: 1px;
+  }
+  .panel-title small { color: #c9a0dc; font-size: .85rem; font-weight: normal; }
+
+  .progress-info {
+    color: #c9a0dc; font-size: .95rem;
+  }
+  .progress-info b { color: #ffd700; }
+
+  .draw-stage {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 18px; margin: 20px 0;
+  }
+
+  .number-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 8px;
+    width: 100%;
+    min-height: 60px;
+    justify-items: center;
+  }
+  .number-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+  .number-grid.cols-1 { grid-template-columns: 1fr; }
+
+  .num-ball {
+    width: 100%; max-width: 82px; aspect-ratio: 1/1;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: clamp(.75rem, 1.6vw, 1.15rem);
+    background: radial-gradient(circle at 30% 30%, #fff8, #ffd700 60%, #b8860b);
+    color: #1a0b2e;
+    box-shadow: 0 4px 12px rgba(255,215,0,.4), inset 0 -3px 6px rgba(0,0,0,.2);
+    position: relative;
+    letter-spacing: .5px;
+    transition: transform .15s;
+  }
+.num-ball.special {
+    background: radial-gradient(circle at 30% 30%, #fff, #ff6b9d 55%, #c2185b);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(255,107,157,.7), inset 0 -3px 6px rgba(0,0,0,.3);
+  }
+  .num-ball.big { max-width: 110px; font-size: clamp(1rem, 2vw, 1.5rem); }
+
+  /* 滚动状态 */
+  .num-ball.rolling {
+    background: radial-gradient(circle at 30% 30%, #fff, #9b59b6 55%, #4a1a6e);
+    color: #fff;
+    box-shadow: 0 0 20px rgba(155,89,182,.8);
+    animation: rollPulse .12s infinite alternate;
+  }
+  @keyframes rollPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+
+  /* 揭晓弹入动画 */
+  .num-ball.reveal {
+    animation: pop .55s cubic-bezier(.2,1.6,.5,1) both;
+  }
+  @keyframes pop {
+    0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+    70% { transform: scale(1.18) rotate(5deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+
+  .btn-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+
+  .btn {
+    padding: 13px 34px; border-radius: 30px; border: none;
+    font-size: 1.05rem; font-weight: bold; cursor: pointer;
+    transition: all .25s; letter-spacing: 1px;
+    background: linear-gradient(135deg, #ffd700, #ff9500);
+    color: #1a0b2e;
+    box-shadow: 0 6px 20px rgba(255,215,0,.35);
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(255,215,0,.55); }
+  .btn:active:not(:disabled) { transform: translateY(0); }
+  .btn:disabled {
+    opacity: .45; cursor: not-allowed;
+    background: linear-gradient(135deg, #888, #666);
+    box-shadow: none; color: #ddd;
+  }
+  .btn.secondary {
+    background: rgba(255,255,255,.1);
+    color: #ffd700; border: 2px solid rgba(255,215,0,.5);
+    box-shadow: none;
+  }
+  .btn.secondary:hover:not(:disabled) { background: rgba(255,215,0,.15); }
+
+  .stage-label {
+    color: #c9a0dc; font-size: .95rem; letter-spacing: 1px;
+    text-align: center;
+  }
+  .stage-label.rolling-text {
+    color: #ffd700; font-weight: bold;
+    animation: blink 0.5s infinite alternate;
+  }
+  @keyframes blink { from { opacity: .5; } to { opacity: 1; } }
+
+  .history-box {
+    margin-top: 22px;
+    border-top: 1px dashed rgba(255,215,0,.25);
+    padding-top: 16px;
+  }
+  .history-title { color: #ffd700; font-size: .95rem; margin-bottom: 10px; }
+  .history-list {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .history-tag {
+    padding: 4px 12px; border-radius: 16px;
+    background: rgba(255,215,0,.12);
+    border: 1px solid rgba(255,215,0,.3);
+    font-size: .85rem; color: #ffd700;
+  }
+.history-tag.special {
+    background: rgba(255,107,157,.15);
+    border-color: rgba(255,107,157,.5); color: #ff6b9d;
+  }
+
+  .prize-badge {
+    display: inline-block; padding: 4px 14px; border-radius: 20px;
+    font-size: .85rem; font-weight: bold; margin-left: 8px;
+  }
+  .prize-third { background: linear-gradient(135deg, #cd7f32, #a0522d); color: #fff; }
+  .prize-second { background: linear-gradient(135deg, #c0c0c0, #808080); color: #1a0b2e; }
+  .prize-first { background: linear-gradient(135deg, #ffd700, #ff9500); color: #1a0b2e; }
+
+  .grand-result {
+    text-align: center; margin-top: 10px;
+  }
+  .grand-result .num-ball {
+    width: 150px; max-width: 150px; aspect-ratio: 1/1;
+    font-size: 2.2rem; margin: 0 auto;
+    background: radial-gradient(circle at 30% 30%, #fff, #ffd700 45%, #b8860b);
+    box-shadow: 0 0 50px rgba(255,215,0,.8), inset 0 -4px 10px rgba(0,0,0,.25);
+  }
+  .grand-result .num-ball.special {
+    background: radial-gradient(circle at 30% 30%, #fff, #ff6b9d 50%, #c2185b);
+    box-shadow: 0 0 60px rgba(255,107,157,.9), inset 0 -4px 10px rgba(0,0,0,.3);
+  }
+
+  .footer-note {
+    margin-top: 25px; color: #8a7a9d; font-size: .8rem; text-align: center;
+  }
+
+  @media (max-width: 700px) {
+    .number-grid { grid-template-columns: repeat(5, 1fr); }
+    .number-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+    .num-ball { font-size: .7rem; }
+    .panel { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="container">
+  <h1>致源书院迎新晚会抽奖活动</h1>
+  <div class="subtitle">— 幸运号码 · 惊喜连连 —</div>
+
+  <div class="round-tabs">
+    <button class="round-tab active" data-round="1">第一轮 · 三等奖</button>
+    <button class="round-tab" data-round="2">第二轮 · 二等奖</button>
+    <button class="round-tab" data-round="3">第三轮 · 一等奖</button>
+  </div>
+
+  <!-- 第一轮 -->
+  <div class="panel active" id="panel-1">
+    <div class="panel-header">
+      <div class="panel-title">第一轮 <span class="prize-badge prize-third">三等奖 · 40名</span></div>
+      <div class="progress-info">已抽 <b id="r1-drawn">0</b> / 40 &nbsp;|&nbsp; 第 <b id="r1-batch">0</b> / 4 次</div>
+    </div>
+    <div class="draw-stage">
+      <div class="stage-label" id="r1-label">点击「开始抽取」抽出 10 个三等奖号码</div>
+      <div class="number-grid" id="r1-grid"></div>
+      <div class="btn-row">
+        <button class="btn" id="r1-draw" onclick="drawRound1()">开始抽取（10个）</button>
+        <button class="btn secondary" onclick="resetRound(1)">重置本轮</button>
+      </div>
+    </div>
+    <div class="history-box">
+      <div class="history-title">已抽出号码</div>
+      <div class="history-list" id="r1-history"></div>
+    </div>
+  </div>
+
+  <!-- 第二轮 -->
+  <div class="panel" id="panel-2">
+    <div class="panel-header">
+      <div class="panel-title">第二轮 <span class="prize-badge prize-second">二等奖 · 15名</span></div>
+      <div class="progress-info">已抽 <b id="r2-drawn">0</b> / 15 &nbsp;|&nbsp; 第 <b id="r2-batch">0</b> / 3 次</div>
+    </div>
+    <div class="draw-stage">
+      <div class="stage-label" id="r2-label">点击「开始抽取」抽出 5 个二等奖号码</div>
+      <div class="number-grid cols-5" id="r2-grid"></div>
+      <div class="btn-row">
+        <button class="btn" id="r2-draw" onclick="drawRound2()">开始抽取（5个）</button>
+        <button class="btn secondary" onclick="resetRound(2)">重置本轮</button>
+      </div>
+    </div>
+    <div class="history-box">
+      <div class="history-title">已抽出号码</div>
+      <div class="history-list" id="r2-history"></div>
+    </div>
+  </div>
+
+  <!-- 第三轮 -->
+  <div class="panel" id="panel-3">
+    <div class="panel-header">
+      <div class="panel-title">第三轮 <span class="prize-badge prize-first">一等奖 · 3名</span></div>
+      <div class="progress-info">已抽 <b id="r3-drawn">0</b> / 3 &nbsp;|&nbsp; 第 <b id="r3-batch">0</b> / 3 次</div>
+    </div>
+    <div class="draw-stage">
+      <div class="stage-label" id="r3-label">点击「开始抽取」抽出 1 个一等奖号码</div>
+      <div class="number-grid cols-1" id="r3-grid"></div>
+      <div class="btn-row">
+        <button class="btn" id="r3-draw" onclick="drawRound3()">开始抽取（1个）</button>
+        <button class="btn secondary" onclick="resetRound(3)">重置本轮</button>
+      </div>
+    </div>
+    <div class="history-box">
+      <div class="history-title">已抽出一等奖</div>
+      <div class="history-list" id="r3-history"></div>
+    </div>
+  </div>
+
+  <div class="footer-note">所有号码均来自「元旦晚会抽奖码 · 700个」文件 · 祝您好运！</div>
+</div>
+
+<script>
+/* ========== 抽奖码数据（严格取自文件，共700个） ========== */
+const ALL_CODES = [
+"0000","1","2","3","5","6","7","8","9","10",
+"11","12","13","15","16","17","18","19","20","21",
+"22","23","25","26","27","28","29","30","31","32",
+"33","35","36","37","38","39","50","51","52","53",
+"55","56","57","58","59","60","61","62","63","65",
+"66","67","68","69","70","71","72","73","75","76",
+"77","78","79","80","81","82","83","85","86","87",
+"88","89","90","91","92","93","95","96","97","98",
+"99","100","101","102","103","105","106","107","108","109",
+"110","111","112","113","115","116","117","118","119","120",
+"121","122","123","125","126","127","128","129","130","131",
+"132","135","136","137","138","139","150","151","152","153",
+"155","156","157","158","159","160","161","162","163","165",
+"166","167","168","169","170","171","172","173","175","176",
+"177","178","179","180","181","182","183","185","186","187",
+"188","189","190","191","192","193","195","196","197","198",
+"199","200","201","202","203","205","206","207","208","209",
+"210","211","212","215","216","217","218","219","220","221",
+"222","225","226","228","229","230","235","236","238","239",
+"250","251","252","253","255","256","257","258","259","260",
+"261","262","263","265","266","267","268","269","270","271",
+"275","276","278","279","280","281","282","283","285","286",
+"287","288","289","290","291","292","293","295","296","297",
+"298","299","300","301","302","305","306","307","308","309",
+"310","311","315","316","318","319","320","325","326","328",
+"329","330","333","336","338","339","350","351","352","355",
+"356","357","358","359","360","361","362","363","365","366",
+"367","368","369","370","375","376","378","379","380","381",
+"382","383","385","386","387","388","389","390","391","392",
+"393","395","396","397","398","399","500","501","502","503",
+"505","506","507","508","509","510","511","512","513","515",
+"516","517","518","519","520","521","522","523","525","526",
+"527","528","529","530","531","532","535","536","537","538",
+"539","550","551","552","553","555","556","557","558","559",
+"560","561","562","563","565","566","567","568","569","570",
+"571","572","573","575","576","577","578","579","580","581",
+"582","583","585","586","587","588","589","590","591","592",
+"593","595","596","597","598","599","600","601","602","603",
+"605","606","607","608","609","610","611","612","613","615",
+"616","617","618","619","620","621","622","623","625","626",
+"627","628","629","630","631","632","633","635","636","637",
+"638","639","650","651","652","653","655","656","657","658",
+"659","660","661","662","663","665","666","667","668","669",
+"670","671","672","673","675","676","677","678","679","680",
+"681","682","683","685","686","687","688","689","690","691",
+"692","693","695","696","697","698","699","700","701","702",
+"703","705","706","707","708","709","710","711","712","715",
+"716","717","718","719","720","721","725","726","728","729",
+"730","735","736","738","739","750","751","752","753","755",
+"756","757","758","759","760","761","762","763","765","766",
+"767","768","769","770","771","775","776","777","778","779",
+"780","781","782","783","785","786","787","788","789","790",
+"791","792","793","795","796","797","798","799","800","801",
+"802","803","805","806","807","808","809","810","811","812",
+"813","815","816","817","818","819","820","821","822","823",
+"825","826","827","828","829","830","831","832","833","835",
+"836","837","838","839","850","851","852","853","855","856",
+"857","858","859","860","861","862","863","865","866","867",
+"868","869","870","871","872","873","875","876","877","878",
+"879","880","881","882","883","885","886","887","888","889",
+"890","891","892","893","895","896","897","898","899","900",
+"901","902","903","905","906","907","908","909","910","911",
+"912","913","915","916","917","918","919","920","921","922",
+"923","925","926","927","928","929","930","931","932","933",
+"935","936","937","938","939","950","951","952","953","955",
+"956","957","958","959","960","961","962","963","965","966",
+"967","968","969","970","971","972","973","975","976","977",
+"978","979","980","981","982","983","985","986","987","988",
+"989","990","991","992","993","995","996","997","998","999",
+"1111","1949","1953","2026","2027","2766","2788","6666","8888","9999"
+];
+
+const SPECIAL_SET = new Set([
+  "0000","111","222","333","555","666","777","888","999",
+  "1111","1949","1953","2026","2027","2766","2788","6666","8888","9999"
+]);
+
+/* ========== 状态管理 ========== */
+const state = {
+  drawn: new Set(),          // 全局已抽出号码，保证永不重复
+  rolling: false,            // 是否正在滚动，防止重复点击
+  rounds: {
+    1: { drawn: [], batches: 0, perBatch: 10, total: 40, maxBatches: 4 },
+    2: { drawn: [], batches: 0, perBatch: 5,  total: 15, maxBatches: 3 },
+    3: { drawn: [], batches: 0, perBatch: 1,  total: 3,  maxBatches: 3 }
+  }
+};
+
+const ROLL_DURATION = 3000;  // 3秒滚动
+const ROLL_INTERVAL = 60;    // 滚动帧间隔
+
+/* ========== 工具函数 ========== */
+function isSpecial(code) { return SPECIAL_SET.has(code); }
+
+function getAvailablePool() {
+  return ALL_CODES.filter(c => !state.drawn.has(c));
+}
+
+function randomPick(count) {
+  const pool = getAvailablePool();
+  if (pool.length < count) { alert("剩余可抽号码不足！"); return []; }
+  const picked = [];
+  const usedIdx = new Set();
+  while (picked.length < count) {
+    const idx = Math.floor(Math.random() * pool.length);
+    if (usedIdx.has(idx)) continue;
+    usedIdx.add(idx);
+    picked.push(pool[idx]);
+  }
+  return picked;
+}
+
+function randomOne() {
+  const pool = getAvailablePool();
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function renderBall(code, big) {
+  const cls = isSpecial(code) ? "special" : "";
+  return `<div class="num-ball ${cls} ${big ? 'big' : ''}">${code}</div>`;
+}
+
+/* ========== 渲染 ========== */
+function renderRound(round) {
+  const r = state.rounds[round];
+  const gridId = `r${round}-grid`;
+  const historyId = `r${round}-history`;
+  const drawnId = `r${round}-drawn`;
+  const batchId = `r${round}-batch`;
+  const labelId = `r${round}-label`;
+  const btnId = `r${round}-draw`;
+
+  const lastBatch = r.batches > 0 ? r.drawn.slice(-r.perBatch) : [];
+
+  const gridEl = document.getElementById(gridId);
+  if (round === 3 && r.batches > 0) {
+    gridEl.innerHTML = `<div class="grand-result">${renderBall(lastBatch[0], true)}</div>`;
+  } else {
+    gridEl.innerHTML = lastBatch.map(c => renderBall(c)).join("");
+  }
+
+document.getElementById(drawnId).textContent = r.drawn.length;
+  document.getElementById(batchId).textContent = r.batches;
+
+  const prizeName = round === 1 ? "三等奖" : round === 2 ? "二等奖" : "一等奖";
+  if (r.batches >= r.maxBatches) {
+    document.getElementById(labelId).textContent = `${prizeName}抽取完毕！共 ${r.total} 个号码`;
+    document.getElementById(labelId).classList.remove("rolling-text");
+  } else if (!state.rolling) {
+    const remain = r.maxBatches - r.batches;
+    document.getElementById(labelId).textContent =
+      `点击「开始抽取」抽出 ${r.perBatch} 个${prizeName}号码（剩余 ${remain} 次）`;
+    document.getElementById(labelId).classList.remove("rolling-text");
+  }
+
+  const btn = document.getElementById(btnId);
+  if (r.batches >= r.maxBatches) {
+    btn.disabled = true;
+    btn.textContent = "已抽完";
+  } else if (state.rolling) {
+    btn.disabled = true;
+    btn.textContent = "滚动中...";
+  } else {
+    btn.disabled = false;
+    btn.textContent = `开始抽取（${r.perBatch}个）`;
+  }
+
+  const historyEl = document.getElementById(historyId);
+  if (r.drawn.length === 0) {
+    historyEl.innerHTML = `<span style="color:#8a7a9d;font-size:.85rem;">暂无</span>`;
+  } else {
+    historyEl.innerHTML = r.drawn
+      .map(c => `<span class="history-tag ${isSpecial(c) ? 'special' : ''}">${c}</span>`)
+      .join("");
+  }
+}
+
+/* ========== 滚动动画 + 抽奖 ========== */
+function runDraw(round, picked) {
+  if (state.rolling) return;
+  state.rolling = true;
+
+  const r = state.rounds[round];
+  const gridId = `r${round}-grid`;
+  const labelId = `r${round}-label`;
+  const btnId = `r${round}-draw`;
+  const gridEl = document.getElementById(gridId);
+  const labelEl = document.getElementById(labelId);
+  const btn = document.getElementById(btnId);
+
+  // 禁用按钮 & 更新提示
+  btn.disabled = true;
+  btn.textContent = "滚动中...";
+  labelEl.textContent = "🎲 正在随机滚动中...";
+  labelEl.classList.add("rolling-text");
+
+  const slotCount = picked.length;
+  const isRound3 = round === 3;
+
+  // 滚动阶段：每个槽位快速切换随机号码
+  const rollTimer = setInterval(() => {
+    const pool = getAvailablePool();
+    let html = "";
+    for (let i = 0; i < slotCount; i++) {
+      const rand = pool[Math.floor(Math.random() * pool.length)];
+      const cls = isSpecial(rand) ? "special" : "";
+      if (isRound3) {
+        html += `<div class="grand-result"><div class="num-ball ${cls} rolling big">${rand}</div></div>`;
+      } else {
+        html += `<div class="num-ball ${cls} rolling">${rand}</div>`;
+      }
+    }
+    gridEl.innerHTML = html;
+  }, ROLL_INTERVAL);
+setTimeout(() => {
+    clearInterval(rollTimer);
+
+    // 将中奖号码加入全局已抽集合
+    picked.forEach(c => {
+      state.drawn.add(c);
+      r.drawn.push(c);
+    });
+    r.batches++;
+    state.rolling = false;
+
+    // 渲染揭晓动画
+    if (isRound3) {
+      const code = picked[0];
+      gridEl.innerHTML = `<div class="grand-result">${renderBall(code, true)}</div>`;
+      const ball = gridEl.querySelector(".num-ball");
+      if (ball) ball.classList.add("reveal");
+    } else {
+      gridEl.innerHTML = picked
+        .map((c, i) => {
+          const cls = isSpecial(c) ? "special" : "";
+          return `<div class="num-ball ${cls} reveal" style="animation-delay:${i * 0.06}s">${c}</div>`;
+        })
+        .join("");
+    }
+
+    // 更新其余 UI
+    renderRound(round);
+  }, ROLL_DURATION);
+}
+
+/* ========== 各轮抽奖入口 ========== */
+function drawRound1() {
+  if (state.rolling) return;
+  const r = state.rounds[1];
+  if (r.batches >= r.maxBatches) return;
+  const picked = randomPick(r.perBatch);
+  if (picked.length === 0) return;
+  runDraw(1, picked);
+}
+
+function drawRound2() {
+  if (state.rolling) return;
+  const r = state.rounds[2];
+  if (r.batches >= r.maxBatches) return;
+  const picked = randomPick(r.perBatch);
+  if (picked.length === 0) return;
+  runDraw(2, picked);
+}
+
+function drawRound3() {
+  if (state.rolling) return;
+  const r = state.rounds[3];
+  if (r.batches >= r.maxBatches) return;
+  const picked = randomPick(r.perBatch);
+  if (picked.length === 0) return;
+  runDraw(3, picked);
+}
+
+function resetRound(round) {
+  if (state.rolling) { alert("滚动中，请稍后再重置"); return; }
+  const r = state.rounds[round];
+  r.drawn.forEach(c => state.drawn.delete(c));
+  r.drawn = [];
+  r.batches = 0;
+  // 清空网格显示
+  const gridEl = document.getElementById(`r${round}-grid`);
+  gridEl.innerHTML = "";
+  renderRound(round);
+}
+
+/* ========== 初始化 ========== */
+function init() {
+  document.querySelectorAll(".round-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      if (state.rolling) return;
+      const round = tab.dataset.round;
+      document.querySelectorAll(".round-tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById(`panel-${round}`).classList.add("active");
+    });
+  });
+
+  [1, 2, 3].forEach(renderRound);
+
+  console.log("总抽奖码数量:", ALL_CODES.length);
+  console.log("去重后数量:", new Set(ALL_CODES).size);
+  console.log("特殊号码数量:", SPECIAL_SET.size);
+}
+
+window.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
