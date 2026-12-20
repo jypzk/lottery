@@ -11,11 +11,8 @@
     background: linear-gradient(135deg, #1a0b2e 0%, #2d1b4e 40%, #4a1a3a 100%);
     min-height: 100vh;
     color: #fff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 20px;
-    overflow-x: hidden;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 20px; overflow-x: hidden;
   }
   .stars {
     position: fixed; inset: 0; pointer-events: none; z-index: 0;
@@ -30,35 +27,21 @@
     animation: twinkle 3s infinite alternate;
   }
   @keyframes twinkle { from { opacity: .5; } to { opacity: 1; } }
-
-  .container {
-    position: relative; z-index: 1;
-    width: 100%; max-width: 1100px;
-    display: flex; flex-direction: column; align-items: center;
-  }
-h1 {
+  .container { position: relative; z-index: 1; width: 100%; max-width: 1100px; display: flex; flex-direction: column; align-items: center; }
+  h1 {
     font-size: clamp(1.6rem, 4vw, 2.8rem);
     background: linear-gradient(90deg, #ffd700, #ff6b9d, #ffd700);
-    -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent;
-    text-align: center;
-    margin: 15px 0 5px;
-    letter-spacing: 3px;
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    text-align: center; margin: 15px 0 5px; letter-spacing: 3px;
     text-shadow: 0 0 30px rgba(255,215,0,.3);
   }
-  .subtitle {
-    color: #c9a0dc; font-size: 1rem; letter-spacing: 2px; margin-bottom: 20px;
-  }
+  .subtitle { color: #c9a0dc; font-size: 1rem; letter-spacing: 2px; margin-bottom: 15px; }
+  .save-tip { font-size: .8rem; color: #8a7a9d; margin-bottom: 15px; }
 
-  .round-tabs {
-    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
-    margin-bottom: 20px;
-  }
+  .round-tabs { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
   .round-tab {
-    padding: 10px 24px; border-radius: 30px;
-    border: 2px solid rgba(255,215,0,.4);
-    background: rgba(255,255,255,.06);
-    color: #ddd; cursor: pointer; font-size: 1rem;
+    padding: 10px 24px; border-radius: 30px; border: 2px solid rgba(255,215,0,.4);
+    background: rgba(255,255,255,.06); color: #ddd; cursor: pointer; font-size: 1rem;
     transition: all .3s; backdrop-filter: blur(6px);
   }
   .round-tab:hover { border-color: #ffd700; color: #ffd700; }
@@ -67,162 +50,88 @@ h1 {
     color: #1a0b2e; font-weight: bold; border-color: #ffd700;
     box-shadow: 0 0 20px rgba(255,215,0,.5);
   }
-.round-tab:disabled {
-    opacity: .35; cursor: not-allowed;
-  }
 
   .panel {
-    width: 100%;
-    background: rgba(255,255,255,.05);
-    border: 1px solid rgba(255,215,0,.25);
-    border-radius: 20px;
-    padding: 25px;
-    backdrop-filter: blur(10px);
-    box-shadow: 0 10px 40px rgba(0,0,0,.4);
-    display: none;
+    width: 100%; background: rgba(255,255,255,.05);
+    border: 1px solid rgba(255,215,0,.25); border-radius: 20px;
+    padding: 25px; backdrop-filter: blur(10px);
+    box-shadow: 0 10px 40px rgba(0,0,0,.4); display: none;
   }
   .panel.active { display: block; animation: fadeIn .4s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-  .panel-header {
-    display: flex; justify-content: space-between; align-items: center;
-    flex-wrap: wrap; gap: 12px; margin-bottom: 18px;
-  }
-  .panel-title {
-    font-size: 1.3rem; color: #ffd700; letter-spacing: 1px;
-  }
-  .panel-title small { color: #c9a0dc; font-size: .85rem; font-weight: normal; }
-
-  .progress-info {
-    color: #c9a0dc; font-size: .95rem;
-  }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+  .panel-title { font-size: 1.3rem; color: #ffd700; letter-spacing: 1px; }
+  .progress-info { color: #c9a0dc; font-size: .95rem; }
   .progress-info b { color: #ffd700; }
 
-  .draw-stage {
-    display: flex; flex-direction: column; align-items: center;
-    gap: 18px; margin: 20px 0;
-  }
-
-  .number-grid {
-    display: grid;
-    grid-template-columns: repeat(10, 1fr);
-    gap: 8px;
-    width: 100%;
-    min-height: 60px;
-    justify-items: center;
-  }
+  .draw-stage { display: flex; flex-direction: column; align-items: center; gap: 18px; margin: 20px 0; }
+  .number-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; width: 100%; min-height: 60px; justify-items: center; }
   .number-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
   .number-grid.cols-1 { grid-template-columns: 1fr; }
 
   .num-ball {
-    width: 100%; max-width: 82px; aspect-ratio: 1/1;
-    border-radius: 50%;
+    width: 100%; max-width: 82px; aspect-ratio: 1/1; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
     font-weight: bold; font-size: clamp(.75rem, 1.6vw, 1.15rem);
     background: radial-gradient(circle at 30% 30%, #fff8, #ffd700 60%, #b8860b);
     color: #1a0b2e;
     box-shadow: 0 4px 12px rgba(255,215,0,.4), inset 0 -3px 6px rgba(0,0,0,.2);
-    position: relative;
-    letter-spacing: .5px;
-    transition: transform .15s;
+    position: relative; letter-spacing: .5px; transition: transform .15s;
   }
-.num-ball.special {
+  .num-ball.special {
     background: radial-gradient(circle at 30% 30%, #fff, #ff6b9d 55%, #c2185b);
     color: #fff;
     box-shadow: 0 4px 16px rgba(255,107,157,.7), inset 0 -3px 6px rgba(0,0,0,.3);
   }
-  .num-ball.big { max-width: 110px; font-size: clamp(1rem, 2vw, 1.5rem); }
-
-  /* 滚动状态 */
   .num-ball.rolling {
     background: radial-gradient(circle at 30% 30%, #fff, #9b59b6 55%, #4a1a6e);
-    color: #fff;
-    box-shadow: 0 0 20px rgba(155,89,182,.8);
+    color: #fff; box-shadow: 0 0 20px rgba(155,89,182,.8);
     animation: rollPulse .12s infinite alternate;
   }
-  @keyframes rollPulse {
-    from { transform: scale(1); }
-    to { transform: scale(1.06); }
-  }
-
-  /* 揭晓弹入动画 */
-  .num-ball.reveal {
-    animation: pop .55s cubic-bezier(.2,1.6,.5,1) both;
-  }
+  @keyframes rollPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+  .num-ball.reveal { animation: pop .55s cubic-bezier(.2,1.6,.5,1) both; }
   @keyframes pop {
     0% { transform: scale(0) rotate(-180deg); opacity: 0; }
     70% { transform: scale(1.18) rotate(5deg); opacity: 1; }
     100% { transform: scale(1) rotate(0); opacity: 1; }
   }
 
-  .btn-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
-
+.btn-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
   .btn {
     padding: 13px 34px; border-radius: 30px; border: none;
     font-size: 1.05rem; font-weight: bold; cursor: pointer;
     transition: all .25s; letter-spacing: 1px;
-    background: linear-gradient(135deg, #ffd700, #ff9500);
-    color: #1a0b2e;
+    background: linear-gradient(135deg, #ffd700, #ff9500); color: #1a0b2e;
     box-shadow: 0 6px 20px rgba(255,215,0,.35);
   }
   .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(255,215,0,.55); }
-  .btn:active:not(:disabled) { transform: translateY(0); }
-  .btn:disabled {
-    opacity: .45; cursor: not-allowed;
-    background: linear-gradient(135deg, #888, #666);
-    box-shadow: none; color: #ddd;
-  }
-  .btn.secondary {
-    background: rgba(255,255,255,.1);
-    color: #ffd700; border: 2px solid rgba(255,215,0,.5);
-    box-shadow: none;
-  }
+  .btn:disabled { opacity: .45; cursor: not-allowed; background: linear-gradient(135deg, #888, #666); box-shadow: none; color: #ddd; }
+  .btn.secondary { background: rgba(255,255,255,.1); color: #ffd700; border: 2px solid rgba(255,215,0,.5); box-shadow: none; }
   .btn.secondary:hover:not(:disabled) { background: rgba(255,215,0,.15); }
 
-  .stage-label {
-    color: #c9a0dc; font-size: .95rem; letter-spacing: 1px;
-    text-align: center;
-  }
-  .stage-label.rolling-text {
-    color: #ffd700; font-weight: bold;
-    animation: blink 0.5s infinite alternate;
-  }
+  .stage-label { color: #c9a0dc; font-size: .95rem; letter-spacing: 1px; text-align: center; }
+  .stage-label.rolling-text { color: #ffd700; font-weight: bold; animation: blink 0.5s infinite alternate; }
   @keyframes blink { from { opacity: .5; } to { opacity: 1; } }
 
-  .history-box {
-    margin-top: 22px;
-    border-top: 1px dashed rgba(255,215,0,.25);
-    padding-top: 16px;
-  }
+  .history-box { margin-top: 22px; border-top: 1px dashed rgba(255,215,0,.25); padding-top: 16px; }
   .history-title { color: #ffd700; font-size: .95rem; margin-bottom: 10px; }
-  .history-list {
-    display: flex; flex-wrap: wrap; gap: 8px;
-  }
+  .history-list { display: flex; flex-wrap: wrap; gap: 8px; }
   .history-tag {
     padding: 4px 12px; border-radius: 16px;
-    background: rgba(255,215,0,.12);
-    border: 1px solid rgba(255,215,0,.3);
+    background: rgba(255,215,0,.12); border: 1px solid rgba(255,215,0,.3);
     font-size: .85rem; color: #ffd700;
   }
-.history-tag.special {
-    background: rgba(255,107,157,.15);
-    border-color: rgba(255,107,157,.5); color: #ff6b9d;
-  }
+  .history-tag.special { background: rgba(255,107,157,.15); border-color: rgba(255,107,157,.5); color: #ff6b9d; }
 
-  .prize-badge {
-    display: inline-block; padding: 4px 14px; border-radius: 20px;
-    font-size: .85rem; font-weight: bold; margin-left: 8px;
-  }
+  .prize-badge { display: inline-block; padding: 4px 14px; border-radius: 20px; font-size: .85rem; font-weight: bold; margin-left: 8px; }
   .prize-third { background: linear-gradient(135deg, #cd7f32, #a0522d); color: #fff; }
   .prize-second { background: linear-gradient(135deg, #c0c0c0, #808080); color: #1a0b2e; }
   .prize-first { background: linear-gradient(135deg, #ffd700, #ff9500); color: #1a0b2e; }
 
-  .grand-result {
-    text-align: center; margin-top: 10px;
-  }
+  .grand-result { text-align: center; margin-top: 10px; }
   .grand-result .num-ball {
-    width: 150px; max-width: 150px; aspect-ratio: 1/1;
-    font-size: 2.2rem; margin: 0 auto;
+    width: 150px; max-width: 150px; aspect-ratio: 1/1; font-size: 2.2rem; margin: 0 auto;
     background: radial-gradient(circle at 30% 30%, #fff, #ffd700 45%, #b8860b);
     box-shadow: 0 0 50px rgba(255,215,0,.8), inset 0 -4px 10px rgba(0,0,0,.25);
   }
@@ -230,11 +139,7 @@ h1 {
     background: radial-gradient(circle at 30% 30%, #fff, #ff6b9d 50%, #c2185b);
     box-shadow: 0 0 60px rgba(255,107,157,.9), inset 0 -4px 10px rgba(0,0,0,.3);
   }
-
-  .footer-note {
-    margin-top: 25px; color: #8a7a9d; font-size: .8rem; text-align: center;
-  }
-
+  .footer-note { margin-top: 25px; color: #8a7a9d; font-size: .8rem; text-align: center; }
   @media (max-width: 700px) {
     .number-grid { grid-template-columns: repeat(5, 1fr); }
     .number-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
@@ -248,6 +153,7 @@ h1 {
 <div class="container">
   <h1>致源书院迎新晚会抽奖活动</h1>
   <div class="subtitle">— 幸运号码 · 惊喜连连 —</div>
+  <div class="save-tip">💾 已开启自动保存：刷新或重进页面记录不会丢失</div>
 
   <div class="round-tabs">
     <button class="round-tab active" data-round="1">第一轮 · 三等奖</button>
@@ -295,7 +201,7 @@ h1 {
     </div>
   </div>
 
-  <!-- 第三轮 -->
+ <!-- 第三轮 -->
   <div class="panel" id="panel-3">
     <div class="panel-header">
       <div class="panel-title">第三轮 <span class="prize-badge prize-first">一等奖 · 3名</span></div>
@@ -315,11 +221,11 @@ h1 {
     </div>
   </div>
 
-  <div class="footer-note">所有号码均来自「元旦晚会抽奖码 · 700个」文件 · 祝您好运！</div>
+  <div class="footer-note">所有号码均来自「元旦晚会抽奖码 · 700个」文件 · 自动保存已开启 · 祝您好运！</div>
 </div>
 
 <script>
-/* ========== 抽奖码数据（严格取自文件，共700个） ========== */
+/* ========== 抽奖码数据 ========== */
 const ALL_CODES = [
 "0000","1","2","3","5","6","7","8","9","10",
 "11","12","13","15","16","17","18","19","20","21",
@@ -398,25 +304,53 @@ const SPECIAL_SET = new Set([
   "1111","1949","1953","2026","2027","2766","2788","6666","8888","9999"
 ]);
 
+const STORAGE_KEY = "zhiyuan_lottery_v1";
+
 /* ========== 状态管理 ========== */
-const state = {
-  drawn: new Set(),          // 全局已抽出号码，保证永不重复
-  rolling: false,            // 是否正在滚动，防止重复点击
+let state = {
+  drawn: [],      // 全局已抽（数组便于JSON保存）
   rounds: {
     1: { drawn: [], batches: 0, perBatch: 10, total: 40, maxBatches: 4 },
     2: { drawn: [], batches: 0, perBatch: 5,  total: 15, maxBatches: 3 },
     3: { drawn: [], batches: 0, perBatch: 1,  total: 3,  maxBatches: 3 }
-  }
+  },
+  rolling: false
 };
 
-const ROLL_DURATION = 3000;  // 3秒滚动
-const ROLL_INTERVAL = 60;    // 滚动帧间隔
+/* ========== 本地存储：读取 / 保存 ========== */
+function saveState() {
+  try {
+    const data = {
+      drawn: state.drawn,
+      rounds: state.rounds
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch (e) {
+    console.warn("保存失败:", e);
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data && data.rounds && data.drawn) {
+      state.drawn = data.drawn;
+      state.rounds = data.rounds;
+      state.rolling = false;
+    }
+  } catch (e) {
+    console.warn("读取失败:", e);
+  }
+}
 
 /* ========== 工具函数 ========== */
 function isSpecial(code) { return SPECIAL_SET.has(code); }
 
 function getAvailablePool() {
-  return ALL_CODES.filter(c => !state.drawn.has(c));
+  const drawnSet = new Set(state.drawn);
+  return ALL_CODES.filter(c => !drawnSet.has(c));
 }
 
 function randomPick(count) {
@@ -431,11 +365,6 @@ function randomPick(count) {
     picked.push(pool[idx]);
   }
   return picked;
-}
-
-function randomOne() {
-  const pool = getAvailablePool();
-  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 function renderBall(code, big) {
@@ -462,7 +391,7 @@ function renderRound(round) {
     gridEl.innerHTML = lastBatch.map(c => renderBall(c)).join("");
   }
 
-document.getElementById(drawnId).textContent = r.drawn.length;
+  document.getElementById(drawnId).textContent = r.drawn.length;
   document.getElementById(batchId).textContent = r.batches;
 
   const prizeName = round === 1 ? "三等奖" : round === 2 ? "二等奖" : "一等奖";
@@ -476,7 +405,7 @@ document.getElementById(drawnId).textContent = r.drawn.length;
     document.getElementById(labelId).classList.remove("rolling-text");
   }
 
-  const btn = document.getElementById(btnId);
+const btn = document.getElementById(btnId);
   if (r.batches >= r.maxBatches) {
     btn.disabled = true;
     btn.textContent = "已抽完";
@@ -499,6 +428,9 @@ document.getElementById(drawnId).textContent = r.drawn.length;
 }
 
 /* ========== 滚动动画 + 抽奖 ========== */
+const ROLL_DURATION = 3000;
+const ROLL_INTERVAL = 60;
+
 function runDraw(round, picked) {
   if (state.rolling) return;
   state.rolling = true;
@@ -511,7 +443,6 @@ function runDraw(round, picked) {
   const labelEl = document.getElementById(labelId);
   const btn = document.getElementById(btnId);
 
-  // 禁用按钮 & 更新提示
   btn.disabled = true;
   btn.textContent = "滚动中...";
   labelEl.textContent = "🎲 正在随机滚动中...";
@@ -520,7 +451,6 @@ function runDraw(round, picked) {
   const slotCount = picked.length;
   const isRound3 = round === 3;
 
-  // 滚动阶段：每个槽位快速切换随机号码
   const rollTimer = setInterval(() => {
     const pool = getAvailablePool();
     let html = "";
@@ -535,18 +465,20 @@ function runDraw(round, picked) {
     }
     gridEl.innerHTML = html;
   }, ROLL_INTERVAL);
-setTimeout(() => {
+
+  setTimeout(() => {
     clearInterval(rollTimer);
 
-    // 将中奖号码加入全局已抽集合
     picked.forEach(c => {
-      state.drawn.add(c);
+      if (!state.drawn.includes(c)) state.drawn.push(c);
       r.drawn.push(c);
     });
     r.batches++;
     state.rolling = false;
 
-    // 渲染揭晓动画
+    // 保存到本地存储
+    saveState();
+
     if (isRound3) {
       const code = picked[0];
       gridEl.innerHTML = `<div class="grand-result">${renderBall(code, true)}</div>`;
@@ -561,7 +493,6 @@ setTimeout(() => {
         .join("");
     }
 
-    // 更新其余 UI
     renderRound(round);
   }, ROLL_DURATION);
 }
@@ -597,10 +528,13 @@ function drawRound3() {
 function resetRound(round) {
   if (state.rolling) { alert("滚动中，请稍后再重置"); return; }
   const r = state.rounds[round];
-  r.drawn.forEach(c => state.drawn.delete(c));
+  const removeSet = new Set(r.drawn);
+  state.drawn = state.drawn.filter(c => !removeSet.has(c));
   r.drawn = [];
   r.batches = 0;
-  // 清空网格显示
+
+  saveState();
+
   const gridEl = document.getElementById(`r${round}-grid`);
   gridEl.innerHTML = "";
   renderRound(round);
@@ -608,6 +542,9 @@ function resetRound(round) {
 
 /* ========== 初始化 ========== */
 function init() {
+  // 先加载本地保存的记录
+  loadState();
+
   document.querySelectorAll(".round-tab").forEach(tab => {
     tab.addEventListener("click", () => {
       if (state.rolling) return;
@@ -620,10 +557,6 @@ function init() {
   });
 
   [1, 2, 3].forEach(renderRound);
-
-  console.log("总抽奖码数量:", ALL_CODES.length);
-  console.log("去重后数量:", new Set(ALL_CODES).size);
-  console.log("特殊号码数量:", SPECIAL_SET.size);
 }
 
 window.addEventListener("DOMContentLoaded", init);
