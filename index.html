@@ -9,8 +9,7 @@
   body {
     font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
     background: linear-gradient(135deg, #1a0b2e 0%, #2d1b4e 40%, #4a1a3a 100%);
-    min-height: 100vh;
-    color: #fff;
+    min-height: 100vh; color: #fff;
     display: flex; flex-direction: column; align-items: center;
     padding: 20px; overflow-x: hidden;
   }
@@ -36,7 +35,21 @@
     text-shadow: 0 0 30px rgba(255,215,0,.3);
   }
   .subtitle { color: #c9a0dc; font-size: 1rem; letter-spacing: 2px; margin-bottom: 15px; }
-  .save-tip { font-size: .8rem; color: #8a7a9d; margin-bottom: 15px; }
+
+  .backup-bar {
+    display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+    margin-bottom: 18px;
+  }
+  .backup-btn {
+    padding: 8px 18px; border-radius: 20px; font-size: .88rem; cursor: pointer;
+    background: rgba(255,255,255,.08); color: #c9a0dc;
+    border: 1px solid rgba(255,215,0,.35); transition: all .25s;
+  }
+  .backup-btn:hover { background: rgba(255,215,0,.15); color: #ffd700; border-color: #ffd700; }
+  .backup-btn.exclude {
+    border-color: rgba(255,107,157,.5); color: #ff6b9d;
+  }
+  .backup-btn.exclude:hover { background: rgba(255,107,157,.15); color: #ff6b9d; border-color: #ff6b9d; }
 
   .round-tabs { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
   .round-tab {
@@ -89,7 +102,7 @@
     color: #fff; box-shadow: 0 0 20px rgba(155,89,182,.8);
     animation: rollPulse .12s infinite alternate;
   }
-  @keyframes rollPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+@keyframes rollPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
   .num-ball.reveal { animation: pop .55s cubic-bezier(.2,1.6,.5,1) both; }
   @keyframes pop {
     0% { transform: scale(0) rotate(-180deg); opacity: 0; }
@@ -97,7 +110,7 @@
     100% { transform: scale(1) rotate(0); opacity: 1; }
   }
 
-.btn-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .btn-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
   .btn {
     padding: 13px 34px; border-radius: 30px; border: none;
     font-size: 1.05rem; font-weight: bold; cursor: pointer;
@@ -140,6 +153,34 @@
     box-shadow: 0 0 60px rgba(255,107,157,.9), inset 0 -4px 10px rgba(0,0,0,.3);
   }
   .footer-note { margin-top: 25px; color: #8a7a9d; font-size: .8rem; text-align: center; }
+
+  /* 弹窗样式 */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,.7);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    background: #2a1a3e; border: 1px solid rgba(255,215,0,.4);
+    border-radius: 16px; width: 100%; max-width: 560px; padding: 22px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  }
+  .modal h3 { color: #ffd700; margin-bottom: 12px; font-size: 1.1rem; }
+  .modal p.hint { color: #c9a0dc; font-size: .85rem; margin-bottom: 10px; }
+  .modal textarea {
+    width: 100%; height: 120px; border-radius: 10px; padding: 10px;
+    background: rgba(0,0,0,.35); color: #fff; border: 1px solid rgba(255,215,0,.3);
+    font-size: .88rem; resize: vertical; outline: none;
+  }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px; flex-wrap: wrap; }
+  .modal-actions button {
+    padding: 9px 20px; border-radius: 20px; border: none; cursor: pointer;
+    font-size: .9rem; font-weight: bold;
+  }
+  .m-primary { background: linear-gradient(135deg, #ffd700, #ff9500); color: #1a0b2e; }
+  .m-secondary { background: rgba(255,255,255,.12); color: #ddd; }
+  .m-danger { background: linear-gradient(135deg, #ff6b9d, #c2185b); color: #fff; }
+
   @media (max-width: 700px) {
     .number-grid { grid-template-columns: repeat(5, 1fr); }
     .number-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
@@ -153,9 +194,13 @@
 <div class="container">
   <h1>致源书院迎新晚会抽奖活动</h1>
   <div class="subtitle">— 幸运号码 · 惊喜连连 —</div>
-  <div class="save-tip">💾 已开启自动保存：刷新或重进页面记录不会丢失</div>
 
-  <div class="round-tabs">
+  <div class="backup-bar">
+    <button class="backup-btn" onclick="openExport()">📤 导出备份</button>
+    <button class="backup-btn" onclick="openImport()">📥 导入恢复</button>
+    <button class="backup-btn exclude" onclick="openExclude()">🚫 剔除未到场号码</button>
+  </div>
+ <div class="round-tabs">
     <button class="round-tab active" data-round="1">第一轮 · 三等奖</button>
     <button class="round-tab" data-round="2">第二轮 · 二等奖</button>
     <button class="round-tab" data-round="3">第三轮 · 一等奖</button>
@@ -201,7 +246,7 @@
     </div>
   </div>
 
- <!-- 第三轮 -->
+  <!-- 第三轮 -->
   <div class="panel" id="panel-3">
     <div class="panel-header">
       <div class="panel-title">第三轮 <span class="prize-badge prize-first">一等奖 · 3名</span></div>
@@ -221,7 +266,46 @@
     </div>
   </div>
 
-  <div class="footer-note">所有号码均来自「元旦晚会抽奖码 · 700个」文件 · 自动保存已开启 · 祝您好运！</div>
+  <div class="footer-note">所有号码均来自「元旦晚会抽奖码 · 700个」文件 · 自动保存 + 导出备份 + 可剔除未到场号码 · 祝您好运！</div>
+</div>
+
+<!-- 导出弹窗 -->
+<div class="modal-mask" id="modal-export">
+  <div class="modal">
+    <h3>📤 导出备份记录</h3>
+    <p class="hint">复制下面这段文字保存到微信/备忘录。重进页面后点「导入恢复」粘贴即可。</p >
+    <textarea id="export-text" readonly></textarea>
+    <div class="modal-actions">
+      <button class="m-primary" onclick="copyExport()">复制文本</button>
+      <button class="m-secondary" onclick="closeModal('modal-export')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 导入弹窗 -->
+<div class="modal-mask" id="modal-import">
+  <div class="modal">
+    <h3>📥 导入恢复记录</h3>
+    <p class="hint">把之前导出的备份文字粘贴到下面，点确认恢复。</p >
+    <textarea id="import-text" placeholder="在此粘贴备份文本..."></textarea>
+    <div class="modal-actions">
+      <button class="m-primary" onclick="confirmImport()">确认恢复</button>
+      <button class="m-secondary" onclick="closeModal('modal-import')">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 剔除号码弹窗 -->
+<div class="modal-mask" id="modal-exclude">
+  <div class="modal">
+    <h3>🚫 剔除未到场号码</h3>
+    <p class="hint">输入未到场同学的抽奖号码，多个号码用逗号、空格或换行分隔（如：0000, 111, 2026）。剔除后这些号码永不参与抽奖。</p >
+    <textarea id="exclude-text" placeholder="例如：0000, 111, 2026"></textarea>
+    <div class="modal-actions">
+      <button class="m-danger" onclick="confirmExclude()">确认剔除</button>
+      <button class="m-secondary" onclick="closeModal('modal-exclude')">取消</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -304,11 +388,11 @@ const SPECIAL_SET = new Set([
   "1111","1949","1953","2026","2027","2766","2788","6666","8888","9999"
 ]);
 
-const STORAGE_KEY = "zhiyuan_lottery_v1";
+const STORAGE_KEY = "zhiyuan_lottery_v3";
 
-/* ========== 状态管理 ========== */
 let state = {
-  drawn: [],      // 全局已抽（数组便于JSON保存）
+  drawn: [],
+  excluded: [],   // 专门记录被剔除的号码
   rounds: {
     1: { drawn: [], batches: 0, perBatch: 10, total: 40, maxBatches: 4 },
     2: { drawn: [], batches: 0, perBatch: 5,  total: 15, maxBatches: 3 },
@@ -317,17 +401,13 @@ let state = {
   rolling: false
 };
 
-/* ========== 本地存储：读取 / 保存 ========== */
+/* ========== 存储 ========== */
 function saveState() {
   try {
-    const data = {
-      drawn: state.drawn,
-      rounds: state.rounds
-    };
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch (e) {
-    console.warn("保存失败:", e);
-  }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      drawn: state.drawn, excluded: state.excluded, rounds: state.rounds
+    }));
+  } catch (e) { console.warn("保存失败", e); }
 }
 
 function loadState() {
@@ -337,36 +417,32 @@ function loadState() {
     const data = JSON.parse(raw);
     if (data && data.rounds && data.drawn) {
       state.drawn = data.drawn;
+      state.excluded = data.excluded || [];
       state.rounds = data.rounds;
       state.rolling = false;
     }
-  } catch (e) {
-    console.warn("读取失败:", e);
-  }
+  } catch (e) { console.warn("读取失败", e); }
 }
 
-/* ========== 工具函数 ========== */
+/* ========== 工具 ========== */
 function isSpecial(code) { return SPECIAL_SET.has(code); }
-
 function getAvailablePool() {
-  const drawnSet = new Set(state.drawn);
-  return ALL_CODES.filter(c => !drawnSet.has(c));
+  const s = new Set(state.drawn);
+  return ALL_CODES.filter(c => !s.has(c));
 }
-
 function randomPick(count) {
   const pool = getAvailablePool();
   if (pool.length < count) { alert("剩余可抽号码不足！"); return []; }
   const picked = [];
-  const usedIdx = new Set();
+  const used = new Set();
   while (picked.length < count) {
     const idx = Math.floor(Math.random() * pool.length);
-    if (usedIdx.has(idx)) continue;
-    usedIdx.add(idx);
+    if (used.has(idx)) continue;
+    used.add(idx);
     picked.push(pool[idx]);
   }
   return picked;
 }
-
 function renderBall(code, big) {
   const cls = isSpecial(code) ? "special" : "";
   return `<div class="num-ball ${cls} ${big ? 'big' : ''}">${code}</div>`;
@@ -375,59 +451,48 @@ function renderBall(code, big) {
 /* ========== 渲染 ========== */
 function renderRound(round) {
   const r = state.rounds[round];
-  const gridId = `r${round}-grid`;
-  const historyId = `r${round}-history`;
-  const drawnId = `r${round}-drawn`;
-  const batchId = `r${round}-batch`;
-  const labelId = `r${round}-label`;
-  const btnId = `r${round}-draw`;
-
+  const gridEl = document.getElementById(`r${round}-grid`);
   const lastBatch = r.batches > 0 ? r.drawn.slice(-r.perBatch) : [];
 
-  const gridEl = document.getElementById(gridId);
   if (round === 3 && r.batches > 0) {
     gridEl.innerHTML = `<div class="grand-result">${renderBall(lastBatch[0], true)}</div>`;
   } else {
     gridEl.innerHTML = lastBatch.map(c => renderBall(c)).join("");
   }
 
-  document.getElementById(drawnId).textContent = r.drawn.length;
-  document.getElementById(batchId).textContent = r.batches;
+  document.getElementById(`r${round}-drawn`).textContent = r.drawn.length;
+  document.getElementById(`r${round}-batch`).textContent = r.batches;
 
   const prizeName = round === 1 ? "三等奖" : round === 2 ? "二等奖" : "一等奖";
+  const labelEl = document.getElementById(`r${round}-label`);
   if (r.batches >= r.maxBatches) {
-    document.getElementById(labelId).textContent = `${prizeName}抽取完毕！共 ${r.total} 个号码`;
-    document.getElementById(labelId).classList.remove("rolling-text");
+    labelEl.textContent = `${prizeName}抽取完毕！共 ${r.total} 个号码`;
+    labelEl.classList.remove("rolling-text");
   } else if (!state.rolling) {
-    const remain = r.maxBatches - r.batches;
-    document.getElementById(labelId).textContent =
-      `点击「开始抽取」抽出 ${r.perBatch} 个${prizeName}号码（剩余 ${remain} 次）`;
-    document.getElementById(labelId).classList.remove("rolling-text");
+    labelEl.textContent = `点击「开始抽取」抽出 ${r.perBatch} 个${prizeName}号码（剩余 ${r.maxBatches - r.batches} 次）`;
+    labelEl.classList.remove("rolling-text");
   }
 
-const btn = document.getElementById(btnId);
+  const btn = document.getElementById(`r${round}-draw`);
   if (r.batches >= r.maxBatches) {
-    btn.disabled = true;
-    btn.textContent = "已抽完";
+    btn.disabled = true; btn.textContent = "已抽完";
   } else if (state.rolling) {
-    btn.disabled = true;
-    btn.textContent = "滚动中...";
+    btn.disabled = true; btn.textContent = "滚动中...";
   } else {
-    btn.disabled = false;
-    btn.textContent = `开始抽取（${r.perBatch}个）`;
+    btn.disabled = false; btn.textContent = `开始抽取（${r.perBatch}个）`;
   }
 
-  const historyEl = document.getElementById(historyId);
+  const historyEl = document.getElementById(`r${round}-history`);
   if (r.drawn.length === 0) {
     historyEl.innerHTML = `<span style="color:#8a7a9d;font-size:.85rem;">暂无</span>`;
   } else {
-    historyEl.innerHTML = r.drawn
-      .map(c => `<span class="history-tag ${isSpecial(c) ? 'special' : ''}">${c}</span>`)
-      .join("");
+    historyEl.innerHTML = r.drawn.map(c =>
+      `<span class="history-tag ${isSpecial(c) ? 'special' : ''}">${c}</span>`
+    ).join("");
   }
 }
 
-/* ========== 滚动动画 + 抽奖 ========== */
+/* ========== 抽奖 ========== */
 const ROLL_DURATION = 3000;
 const ROLL_INTERVAL = 60;
 
@@ -435,16 +500,12 @@ function runDraw(round, picked) {
   if (state.rolling) return;
   state.rolling = true;
 
-  const r = state.rounds[round];
-  const gridId = `r${round}-grid`;
-  const labelId = `r${round}-label`;
-  const btnId = `r${round}-draw`;
-  const gridEl = document.getElementById(gridId);
-  const labelEl = document.getElementById(labelId);
-  const btn = document.getElementById(btnId);
+const r = state.rounds[round];
+  const gridEl = document.getElementById(`r${round}-grid`);
+  const labelEl = document.getElementById(`r${round}-label`);
+  const btn = document.getElementById(`r${round}-draw`);
 
-  btn.disabled = true;
-  btn.textContent = "滚动中...";
+  btn.disabled = true; btn.textContent = "滚动中...";
   labelEl.textContent = "🎲 正在随机滚动中...";
   labelEl.classList.add("rolling-text");
 
@@ -475,8 +536,6 @@ function runDraw(round, picked) {
     });
     r.batches++;
     state.rolling = false;
-
-    // 保存到本地存储
     saveState();
 
     if (isRound3) {
@@ -485,66 +544,141 @@ function runDraw(round, picked) {
       const ball = gridEl.querySelector(".num-ball");
       if (ball) ball.classList.add("reveal");
     } else {
-      gridEl.innerHTML = picked
-        .map((c, i) => {
-          const cls = isSpecial(c) ? "special" : "";
-          return `<div class="num-ball ${cls} reveal" style="animation-delay:${i * 0.06}s">${c}</div>`;
-        })
-        .join("");
+      gridEl.innerHTML = picked.map((c, i) => {
+        const cls = isSpecial(c) ? "special" : "";
+        return `<div class="num-ball ${cls} reveal" style="animation-delay:${i * 0.06}s">${c}</div>`;
+      }).join("");
     }
-
     renderRound(round);
   }, ROLL_DURATION);
 }
 
-/* ========== 各轮抽奖入口 ========== */
 function drawRound1() {
   if (state.rolling) return;
   const r = state.rounds[1];
   if (r.batches >= r.maxBatches) return;
   const picked = randomPick(r.perBatch);
-  if (picked.length === 0) return;
-  runDraw(1, picked);
+  if (picked.length) runDraw(1, picked);
 }
-
 function drawRound2() {
   if (state.rolling) return;
   const r = state.rounds[2];
   if (r.batches >= r.maxBatches) return;
   const picked = randomPick(r.perBatch);
-  if (picked.length === 0) return;
-  runDraw(2, picked);
+  if (picked.length) runDraw(2, picked);
 }
-
 function drawRound3() {
   if (state.rolling) return;
   const r = state.rounds[3];
   if (r.batches >= r.maxBatches) return;
   const picked = randomPick(r.perBatch);
-  if (picked.length === 0) return;
-  runDraw(3, picked);
+  if (picked.length) runDraw(3, picked);
 }
 
 function resetRound(round) {
   if (state.rolling) { alert("滚动中，请稍后再重置"); return; }
+  if (!confirm(`确定要重置第 ${round} 轮的抽奖记录吗？`)) return;
   const r = state.rounds[round];
   const removeSet = new Set(r.drawn);
   state.drawn = state.drawn.filter(c => !removeSet.has(c));
   r.drawn = [];
   r.batches = 0;
-
   saveState();
-
-  const gridEl = document.getElementById(`r${round}-grid`);
-  gridEl.innerHTML = "";
+  document.getElementById(`r${round}-grid`).innerHTML = "";
   renderRound(round);
+}
+
+/* ========== 导出 / 导入 / 剔除 ========== */
+function openExport() {
+  const backup = JSON.stringify({
+    drawn: state.drawn, excluded: state.excluded, rounds: state.rounds
+  });
+  const encode = btoa(unescape(encodeURIComponent(backup)));
+  document.getElementById("export-text").value = encode;
+  document.getElementById("modal-export").classList.add("show");
+}
+function copyExport() {
+  const el = document.getElementById("export-text");
+  el.select();
+  try {
+    document.execCommand("copy");
+    alert("已复制！请粘贴保存到微信或备忘录。");
+  } catch (e) {
+    alert("复制失败，请手动长按全选复制。");
+  }
+}
+function openImport() {
+  document.getElementById("import-text").value = "";
+  document.getElementById("modal-import").classList.add("show");
+}
+function confirmImport() {
+  const raw = document.getElementById("import-text").value.trim();
+  if (!raw) { alert("请先粘贴备份文本"); return; }
+  try {
+    const json = decodeURIComponent(escape(atob(raw)));
+    const data = JSON.parse(json);
+    if (!data || !data.rounds || !data.drawn) throw new Error("格式错误");
+    state.drawn = data.drawn;
+    state.excluded = data.excluded || [];
+    state.rounds = data.rounds;
+    state.rolling = false;
+    saveState();
+    [1,2,3].forEach(renderRound);
+    closeModal("modal-import");
+    alert("✅ 恢复成功！");
+  } catch (e) {
+    alert("❌ 备份文本无效，请检查是否复制完整。");
+  }
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove("show");
+}
+
+/* ========== 剔除未到场号码 ========== */
+function openExclude() {
+  if (state.rolling) { alert("滚动中，请稍后再操作"); return; }
+  document.getElementById("exclude-text").value = "";
+  document.getElementById("modal-exclude").classList.add("show");
+}
+function confirmExclude() {
+  const raw = document.getElementById("exclude-text").value.trim();
+  if (!raw) { alert("请输入要剔除的号码"); return; }
+
+  // 支持中英文逗号、空格、换行、顿号分隔
+  const tokens = raw.split(/[\s,，、;；\n]+/).filter(Boolean);
+  const validSet = new Set(ALL_CODES);
+  const toAdd = [];
+  const invalid = [];
+  const already = [];
+
+  tokens.forEach(t => {
+    if (!validSet.has(t)) { invalid.push(t); return; }
+    if (state.drawn.includes(t)) { already.push(t); return; }
+    toAdd.push(t);
+  });
+
+  if (invalid.length) {
+    alert("以下号码不在700个抽奖码中，已忽略：\n" + invalid.join("、"));
+  }
+  if (toAdd.length === 0) {
+    if (already.length) alert("这些号码已经被抽过或剔除过了，无需重复操作。");
+    return;
+  }
+
+  // 加入全局已抽集合与剔除记录
+  toAdd.forEach(c => {
+    state.drawn.push(c);
+    state.excluded.push(c);
+  });
+  saveState();
+  closeModal("modal-exclude");
+  [1,2,3].forEach(renderRound);
+  alert(`✅ 已剔除 ${toAdd.length} 个号码，后续抽奖不会再抽到它们。`);
 }
 
 /* ========== 初始化 ========== */
 function init() {
-  // 先加载本地保存的记录
   loadState();
-
   document.querySelectorAll(".round-tab").forEach(tab => {
     tab.addEventListener("click", () => {
       if (state.rolling) return;
@@ -555,10 +689,8 @@ function init() {
       document.getElementById(`panel-${round}`).classList.add("active");
     });
   });
-
-  [1, 2, 3].forEach(renderRound);
+  [1,2,3].forEach(renderRound);
 }
-
 window.addEventListener("DOMContentLoaded", init);
 </script>
 </body>
